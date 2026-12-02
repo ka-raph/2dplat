@@ -14,6 +14,8 @@ func randomize_wander():
 func Enter():
 	player = get_tree().get_first_node_in_group("Player")
 	randomize_wander()
+	if skeleton.ignore_player_time > 0.0 and player and is_instance_valid(player):
+		move_direction.x = -signf(player.global_position.x - skeleton.global_position.x)
 	sprite.play("idle")
 
 func Update(delta: float):
@@ -21,10 +23,14 @@ func Update(delta: float):
 	if wander_time <= 0:
 		randomize_wander()
 
-	if player and is_instance_valid(player):
-		var direction = player.global_position - skeleton.global_position
-		if direction.length() < 100:
-			Transition(self, FOLLOWING)
+	if skeleton.ignore_player_time <= 0.0 and player and is_instance_valid(player) and skeleton.can_see(player):
+		Transition(self, FOLLOWING)
 
 func Physics_Update(_delta: float):
+	var dir := signf(move_direction.x)
+	if dir != 0.0 and skeleton.is_path_blocked(dir):
+		move_direction.x = -move_direction.x
+		dir = -dir
 	skeleton.velocity.x = move_direction.x * move_speed
+	if dir != 0.0:
+		skeleton.face_towards(skeleton.global_position.x + dir, sprite)
