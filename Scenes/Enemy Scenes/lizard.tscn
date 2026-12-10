@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/Simple/lizard_enemy.gd" id="1_jdrjb"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Enemy Scenes/lizard_frames.tres" id="2_s2smg"]
+[ext_resource type="Script" path="res://Scripts/Components/health_component.gd" id="3_h6fg5"]
+[ext_resource type="Script" path="res://Scripts/Components/hurtbox.gd" id="4_7qjx5"]
+[ext_resource type="Script" path="res://Scripts/Components/hitbox.gd" id="5_kky7v"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lkecr"]
+size = Vector2(18, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_34062"]
+size = Vector2(22, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fvmul"]
+size = Vector2(14, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_asiju"]
+size = Vector2(30, 6)
+
+[node name="Lizard" type="CharacterBody2D" unique_id=2063477162 node_paths=PackedStringArray("sprite", "health", "contact_hitbox", "attack_hitbox")]
+collision_layer = 4
+collision_mask = 5
+floor_snap_length = 4.0
+script = ExtResource("1_jdrjb")
+sprite = NodePath("AnimatedSprite2D")
+health = NodePath("HealthComponent")
+contact_hitbox = NodePath("ContactHitbox")
+attack_hitbox = NodePath("AttackHitbox")
+center_height = 6.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1787100053]
+sprite_frames = ExtResource("2_s2smg")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=635350739]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_lkecr")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=94447352]
+script = ExtResource("3_h6fg5")
+max_health = 110.0
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1341050178 node_paths=PackedStringArray("health")]
+script = ExtResource("4_7qjx5")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=91043508]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_34062")
+
+[node name="ContactHitbox" type="Area2D" parent="." unique_id=1637062744]
+script = ExtResource("5_kky7v")
+knockback_force = 150.0
+knockback_lift = 70.0
+target_group = &"Player"
+once_per_swing = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox" unique_id=1893634861]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_fvmul")
+
+[node name="AttackHitbox" type="Area2D" parent="." unique_id=2043431367]
+monitoring = false
+script = ExtResource("5_kky7v")
+knockback_force = 220.0
+knockback_lift = 100.0
+target_group = &"Player"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=297197449]
+position = Vector2(26, -7)
+shape = SubResource("RectangleShape2D_asiju")

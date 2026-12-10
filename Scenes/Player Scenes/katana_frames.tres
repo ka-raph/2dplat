@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://ua1mwoaukgwn" path="res://Assets/Characters/Players/Test Character/Air Spin/player air spin 48x48.png" id="12_spin"]
 [ext_resource type="Texture2D" uid="uid://dyx551fxk1jqf" path="res://Assets/Characters/Players/Test Character/Roll/Player Roll 48x48.png" id="13_roll"]
 [ext_resource type="Texture2D" uid="uid://pnyygu4v6yf1" path="res://Assets/Characters/Players/Test Character/Wall Slide/player wall slide 48x48.png" id="14_wall"]
+[ext_resource type="Texture2D" uid="uid://bomv7p4swwype" path="res://Assets/Characters/Players/Test Character/Ledge Climb/player ledge climb 48x48.png" id="15_ledge"]
 
 [sub_resource type="AtlasTexture" id="AT_air_attack_0"]
 atlas = ExtResource("8_air")
@@ -454,6 +455,31 @@ margin = Rect2(24, 8, 48, 16)
 atlas = ExtResource("5_land")
 region = Rect2(384, 0, 48, 48)
 margin = Rect2(24, 8, 48, 16)
+
+[sub_resource type="AtlasTexture" id="AT_ledge_climb_2"]
+atlas = ExtResource("15_ledge")
+region = Rect2(96, 0, 48, 48)
+margin = Rect2(23, 8, 48, 16)
+
+[sub_resource type="AtlasTexture" id="AT_ledge_climb_3"]
+atlas = ExtResource("15_ledge")
+region = Rect2(144, 0, 48, 48)
+margin = Rect2(23, 8, 48, 16)
+
+[sub_resource type="AtlasTexture" id="AT_ledge_climb_4"]
+atlas = ExtResource("15_ledge")
+region = Rect2(192, 0, 48, 48)
+margin = Rect2(23, 8, 48, 16)
+
+[sub_resource type="AtlasTexture" id="AT_ledge_hang_0"]
+atlas = ExtResource("15_ledge")
+region = Rect2(0, 0, 48, 48)
+margin = Rect2(23, 8, 48, 16)
+
+[sub_resource type="AtlasTexture" id="AT_ledge_hang_1"]
+atlas = ExtResource("15_ledge")
+region = Rect2(48, 0, 48, 48)
+margin = Rect2(23, 8, 48, 16)
 
 [sub_resource type="AtlasTexture" id="AT_parry_6"]
 atlas = ExtResource("7_cont")
@@ -958,6 +984,31 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AT_ledge_climb_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AT_ledge_climb_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AT_ledge_climb_4")
+}],
+"loop": 0,
+"name": &"ledge_climb",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AT_ledge_hang_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AT_ledge_hang_1")
+}],
+"loop": 0,
+"name": &"ledge_hang",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AT_parry_6")
 }, {
 "duration": 1.0,
@@ -1070,7 +1121,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AT_wall_slide_2")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"wall_slide",
 "speed": 8.0
 }]

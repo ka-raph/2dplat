@@ -11,6 +11,8 @@ var _elapsed: float = 0.0
 var _afterimage_timer: float = 0.0
 
 func Enter() -> void:
+	if not player.is_on_floor():
+		player.air_dashes_left -= 1
 	player.is_dashing = true
 	player.spend_stamina(player.dash_stamina_cost)
 	player.animation.play("dash")

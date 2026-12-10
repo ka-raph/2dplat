@@ -8,10 +8,11 @@ const POISE_MULT: Array[float] = [1.0, 1.0, 1.5]
 const IMPACT_MULT: Array[float] = [1.0, 1.0, 1.7]
 const STAMINA_MULT: Array[float] = [1.0, 1.0, 1.4]
 
-@export var move_multiplier: float = 0.2
+@export var move_multiplier: float = 0.5
 @export var lunge_speed: float = 150.0
 @export var combo_reset_time: float = 0.3
 @export var attack_speed: float = 1.3
+@export var combo_speeds: Array[float] = [1.0, 0.75, 1.0]
 
 var combo_step: int = 0
 var _last_swing_end: float = -1000.0
@@ -31,7 +32,7 @@ func Enter() -> void:
 	sword.impact = sword.base_impact * IMPACT_MULT[combo_step]
 	player.spend_stamina(player.attack_stamina_cost * STAMINA_MULT[combo_step])
 
-	player.animation.play(COMBO[combo_step], -1, attack_speed)
+	player.animation.play(COMBO[combo_step], -1, attack_speed * (combo_speeds[combo_step] if combo_step < combo_speeds.size() else 1.0))
 	player.is_attacking = true
 	player.sword.begin_swing()
 	# Sfx.play("sword_swing", player.global_position, 0.0, 1.0 + combo_step * 0.07)
@@ -49,7 +50,7 @@ func Physics_Update(_delta: float) -> void:
 		Transition(self, HURT)
 		return
 	if player.is_attacking:
-		if player.dash_cooldown.is_stopped() and player.has_stamina() and player.input_component.consume(&"dash"):
+		if player.can_dash() and player.input_component.consume(&"dash"):
 			Transition(self, DASH)
 		return
 

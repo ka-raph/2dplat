@@ -40,7 +40,7 @@ func jump() -> void:
 	coyote_timer.stop()
 
 func handle_variable_jump_height(is_jump_released: bool) -> void:
-	if is_jump_released and player.velocity.y < 0 and not player.is_on_floor():
+	if is_jump_released and player.velocity.y < 0 and not player.is_on_floor() and player.wall_jump_lock <= 0.0:
 		player.velocity.y = 0
 
 func handle_jump_buffer() -> void:

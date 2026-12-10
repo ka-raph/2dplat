@@ -33,10 +33,22 @@ class_name Player extends CharacterBody2D
 @export_group("")
 
 @export_group("Air Hang")
-@export var air_hang_enabled: bool = true
-@export var air_hang_idle_time: float = 0.5
-@export var air_hang_max_time: float = 1.0
-@export var air_hang_move_multiplier: float = 0.3
+@export_group("")
+
+@export_group("Dash")
+@export var max_air_dashes: int = 1
+@export_group("")
+
+@export_group("Wall & Ledge")
+@export var wall_slide_speed: float = 60.0
+@export var wall_jump_velocity: Vector2 = Vector2(170.0, 340.0)
+@export var wall_jump_control_lock: float = 0.18
+@export var ledge_reach: float = 8.0
+@export var ledge_hang_offset: Vector2 = Vector2(6.5, 10.0)
+@export var ledge_climb_inset: float = 8.0
+@export var ledge_regrab_delay: float = 0.3
+@export var ledge_grab_height: float = 24.0
+@export var ledge_grab_max_rise_speed: float = 220.0
 @export_group("")
 
 @export_group("Squash & Stretch")
@@ -48,10 +60,6 @@ class_name Player extends CharacterBody2D
 var stamina: float
 var _was_on_floor: bool = true
 var _squash_tween: Tween
-var _hang_time: float = -1.0
-var _hang_idle: float = 0.0
-var _hang_last_input: float = 0.0
-var _hang_used: bool = false
 
 const LAYER_WALLS := 1
 const LAYER_PLAYER := 2
@@ -64,6 +72,13 @@ var last_knockback: Vector2 = Vector2.ZERO # Better kockback handling
 var just_deflected: bool = false
 var attack_aim: int = 0
 var air_jumps: int = 0
+var air_dashes_left: int = 1
+var is_wall_sliding: bool = false
+var movement_locked: bool = false
+var wall_jump_lock: float = 0.0
+var ledge_point: Vector2 = Vector2.ZERO
+var ledge_dir: float = 1.0
+var _ledge_cooldown: float = 0.0
 
 signal facing_direction_changed(is_facing_right: bool)
 # Emitted when a dash starts. In case we want that rune system to affect dash
@@ -85,8 +100,10 @@ func _physics_process(delta: float) -> void:
 	_update_enemy_collision()
 	_update_iframe_blink()
 	var fall_speed := velocity.y
-	_update_air_hang(delta)
-	movement_component.handle_movement(delta)
+	wall_jump_lock = maxf(wall_jump_lock - delta, 0.0)
+	_ledge_cooldown = maxf(_ledge_cooldown - delta, 0.0)
+	if not movement_locked:
+		movement_component.handle_movement(delta)
 	_check_landing(fall_speed)
 
 
@@ -202,8 +219,8 @@ func _set_squash(s: Vector2) -> void:
 func _check_landing(fall_speed: float) -> void:
 	var on_floor := is_on_floor()
 	if on_floor:
-		_hang_used = false
-		air_jumps = 0
+		air_jumps = 1 if Abilities.has(Abilities.DOUBLE_JUMP) else 0
+		restore_air_dashes()
 	if on_floor and not _was_on_floor and fall_speed > land_squash_speed:
 		var amount := clampf(fall_speed / 600.0, 0.1, 0.3)
 		squash(1.0 + amount, 1.0 - amount)
@@ -213,6 +230,7 @@ func _check_landing(fall_speed: float) -> void:
 
 func pogo(speed: float) -> void:
 	velocity.y = -speed
+	restore_air_dashes()
 	if pogo_grants_air_jump:
 		air_jumps = 1
 	squash(0.85, 1.15, 0.15)
@@ -221,34 +239,72 @@ func pogo(speed: float) -> void:
 		state.end_swing_early()
 
 
-func start_air_hang() -> void:
-	if not air_hang_enabled or is_on_floor() or _hang_used:
-		return
-	if _hang_time < 0.0:
-		_hang_time = 0.0
-		_hang_last_input = input_component.last_press(&"attack1")
-	_hang_idle = 0.0
-	velocity.y = 0.0
+func facing_dir() -> float:
+	return -1.0 if sprite.flip_h else 1.0
 
 
-func is_air_hanging() -> bool:
-	return _hang_time >= 0.0
+func wall_dir_pressed() -> float:
+	var input_x := input_component.get_input_direction_x()
+	if input_x == 0.0 or not movement_component.control_enabled:
+		return 0.0
+	return input_x if not _wall_ray(input_x, 0.0, 9.0).is_empty() else 0.0
 
 
-func _update_air_hang(delta: float) -> void:
-	if _hang_time < 0.0:
-		return
-	_hang_time += delta
-	_hang_idle += delta
-	var last := input_component.last_press(&"attack1")
-	if last > _hang_last_input:
-		_hang_last_input = last
-		_hang_idle = 0.0
-	var done := _hang_idle >= air_hang_idle_time or _hang_time >= air_hang_max_time
-	if done or is_on_floor() or is_hurt or is_dashing:
-		_end_air_hang()
+func can_wall_slide() -> bool:
+	return Abilities.has(Abilities.WALL_SLIDE) and not is_on_floor() and velocity.y > 0.0 and wall_dir_pressed() != 0.0
 
 
-func _end_air_hang() -> void:
-	_hang_time = -1.0
-	_hang_used = true
+func start_ledge_cooldown() -> void:
+	_ledge_cooldown = ledge_regrab_delay
+
+
+func find_ledge() -> bool:
+	if not Abilities.has(Abilities.LEDGE_GRAB) or _ledge_cooldown > 0.0 or is_on_floor() or velocity.y < -ledge_grab_max_rise_speed:
+		return false
+	if not movement_component.control_enabled or is_dashing:
+		return false
+	var dir := facing_dir()
+	var input_x := input_component.get_input_direction_x()
+	if input_x != 0.0 and input_x != dir:
+		return false
+	var reach := 6.0 + ledge_reach
+	var body_hit := _wall_ray(dir, -4.0, reach)
+	if body_hit.is_empty() or absf(body_hit.normal.x) < 0.9:
+		return false
+	if not _wall_ray(dir, -ledge_grab_height, reach + 4.0).is_empty():
+		return false
+	var wall_x: float = body_hit.position.x
+	var space := get_world_2d().direct_space_state
+	var from := Vector2(wall_x + dir * 3.0, global_position.y - ledge_grab_height)
+	var down := PhysicsRayQueryParameters2D.create(from, from + Vector2(0.0, ledge_grab_height + 2.0), LAYER_WALLS)
+	down.exclude = [get_rid()]
+	var top := space.intersect_ray(down)
+	if top.is_empty() or top.normal.y > -0.9:
+		return false
+	var top_y: float = top.position.y
+	if _body_shape and _body_shape.shape:
+		var stand := PhysicsShapeQueryParameters2D.new()
+		stand.shape = _body_shape.shape
+		stand.transform = Transform2D(0.0, Vector2(wall_x + dir * ledge_climb_inset, top_y - feet_offset - 1.0) + _body_shape.position)
+		stand.collision_mask = LAYER_WALLS
+		stand.exclude = [get_rid()]
+		if not space.intersect_shape(stand, 1).is_empty():
+			return false
+	ledge_point = Vector2(wall_x, top_y)
+	ledge_dir = dir
+	return true
+
+
+func _wall_ray(dir: float, y: float, length: float) -> Dictionary:
+	var from := global_position + Vector2(0.0, y)
+	var q := PhysicsRayQueryParameters2D.create(from, from + Vector2(signf(dir) * length, 0.0), LAYER_WALLS)
+	q.exclude = [get_rid()]
+	return get_world_2d().direct_space_state.intersect_ray(q)
+
+
+func can_dash() -> bool:
+	return dash_cooldown.is_stopped() and has_stamina() and (is_on_floor() or air_dashes_left > 0)
+
+
+func restore_air_dashes() -> void:
+	air_dashes_left = max_air_dashes

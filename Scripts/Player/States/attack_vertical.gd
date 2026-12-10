@@ -48,7 +48,7 @@ func Physics_Update(delta: float) -> void:
 		player.sword.set_deferred("monitoring", false)
 		player.is_attacking = false
 	if player.is_attacking:
-		if player.dash_cooldown.is_stopped() and player.has_stamina() and player.input_component.consume(&"dash"):
+		if player.can_dash() and player.input_component.consume(&"dash"):
 			Transition(self, DASH)
 		return
 	if try_action_transitions():

@@ -22,6 +22,8 @@
 [ext_resource type="SpriteFrames" path="res://Scenes/Player Scenes/katana_frames.tres" id="katana_frames"]
 [ext_resource type="Script" uid="uid://hpfjssflqjuh" path="res://Scripts/Player/player_camera.gd" id="player_camera"]
 [ext_resource type="Script" uid="uid://d0ixmop7fwurl" path="res://Scripts/Player/States/stagger.gd" id="stagger_state"]
+[ext_resource type="Script" path="res://Scripts/Player/States/wall_slide.gd" id="wall_slide_state"]
+[ext_resource type="Script" path="res://Scripts/Player/States/ledge_grab.gd" id="ledge_grab_state"]
 
 [sub_resource type="Animation" id="Animation_q828n"]
 length = 0.001
@@ -677,6 +679,12 @@ script = ExtResource("stagger_state")
 
 [node name="AttackVertical" type="Node" parent="State Machine" unique_id=1472066403]
 script = ExtResource("attack_vertical_state")
+
+[node name="WallSlide" type="Node" parent="State Machine"]
+script = ExtResource("wall_slide_state")
+
+[node name="LedgeGrab" type="Node" parent="State Machine"]
+script = ExtResource("ledge_grab_state")
 
 [node name="Sword" type="Area2D" parent="." unique_id=134201202 node_paths=PackedStringArray("player", "facing_shape")]
 monitoring = false

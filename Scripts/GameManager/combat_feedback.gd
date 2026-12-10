@@ -2,6 +2,14 @@ extends Node
 
 @export var shake_decay: float = 30.0
 @export var kick_decay: float = 40.0
+@export_group("Hitstop")
+@export var hit_stop: float = 0.0
+@export var finisher_stop: float = 0.03
+@export var poise_break_stop: float = 0.04
+@export var guard_stop: float = 0.03
+@export var player_hurt_stop: float = 0.03
+@export var stop_time_scale: float = 0.25
+@export_group("")
 
 var _shake: float = 0.0
 var _kick: Vector2 = Vector2.ZERO
@@ -36,7 +44,11 @@ func _ready() -> void:
 	_build_slash_frames()
 
 
-func hitstop(duration: float, slow_scale: float = 0.05) -> void:
+func hitstop(duration: float, slow_scale: float = -1.0) -> void:
+	if duration <= 0.0:
+		return
+	if slow_scale < 0.0:
+		slow_scale = stop_time_scale
 	_hitstop_id += 1
 	var my_id := _hitstop_id
 	Engine.time_scale = slow_scale
@@ -202,13 +214,13 @@ func hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, damage: float, knockback: Vect
 		rumble(0.6, 0.6, 0.25)
 	elif broke_poise:
 		sparks(at, Vector2.UP, Color(1.0, 1.0, 1.0), 12)
-		hitstop(0.06)
+		hitstop(poise_break_stop)
 		rumble(0.5, 0.7, 0.2)
 		shake(3.0 * impact)
 		kick(dir, 6.0)
 		flash(Color(1, 1, 1, 0.12), 0.15)
 	elif not hitbox.once_per_swing or hitbox.is_first_hit_of_swing():
-		hitstop(minf(0.03 * impact, 0.05))
+		hitstop(finisher_stop if impact >= 1.5 else hit_stop)
 		rumble(0.35 * impact, 0.15 * impact, 0.1)
 		shake(1.5 * impact)
 		kick(dir, 2.0 * impact)
@@ -221,7 +233,7 @@ func deflect(_attacker: Hitbox, defender: Hurtbox) -> void:
 	sparks(at, Vector2.LEFT, Color(1.0, 1.0, 1.0), 6)
 	sparks(at, Vector2.RIGHT, Color(1.0, 1.0, 1.0), 6)
 	flash(Color(1, 1, 1, 0.25), 0.2)
-	hitstop_then_slowmo(0.12, 0.2, 0.4)
+	hitstop_then_slowmo(0.08, 0.15, 0.5)
 	shake(4.0)
 	rumble(0.8, 0.4, 0.15)
 
@@ -234,7 +246,7 @@ func guard(attacker: Hitbox, defender: Hurtbox) -> void:
 		dir.x = 1.0
 	# Sfx.play("parry", at, -4.0, 0.8)
 	sparks(at - dir * 6.0, -dir, Color(0.75, 0.85, 1.0), 8)
-	hitstop(0.05)
+	hitstop(guard_stop)
 	shake(2.0)
 	kick(dir, 2.0)
 	rumble(0.4, 0.2, 0.1)
@@ -247,7 +259,7 @@ func _on_player_hit(damage: float, dir: Vector2, at: Vector2) -> void:
 	shake(3.5 if heavy else 2.5)
 	kick(dir, 3.0 if heavy else 2.0)
 	rumble(0.5, 1.0 if heavy else 0.6, 0.35 if heavy else 0.2)
-	hitstop(0.06 if heavy else 0.045)
+	hitstop(player_hurt_stop * (1.5 if heavy else 1.0))
 
 
 func _process(delta: float) -> void:

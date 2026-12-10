@@ -23,7 +23,7 @@ func Update(_delta: float):
 	var distance := player.global_position.distance_to(skeleton.global_position)
 	if distance <= skeleton.attack_range:
 		Transition(self, ATTACK)
-	elif distance > lose_distance:
+	elif distance > lose_distance and not skeleton.sense.is_aware():
 		_give_up()
 
 func Physics_Update(delta: float):

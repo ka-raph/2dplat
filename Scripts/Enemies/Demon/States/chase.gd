@@ -19,7 +19,7 @@ func Physics_Update(delta: float) -> void:
 		return
 	var to_player := p.global_position - demon.global_position
 	var distance := to_player.length()
-	if distance > lose_range:
+	if distance > lose_range and not demon.sense.is_aware():
 		Transition(self, IDLE)
 		return
 

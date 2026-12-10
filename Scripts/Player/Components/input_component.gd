@@ -1,7 +1,7 @@
 class_name InputComponent
 extends Node
 
-@export var buffer_time: float = 0.2
+@export var buffer_time: float = 0.25
 
 const BUFFERED_ACTIONS: Array[StringName] = [&"attack1", &"parry", &"dash"]
 

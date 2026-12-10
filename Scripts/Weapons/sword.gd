@@ -91,8 +91,6 @@ func can_hit(hurtbox: Hurtbox) -> bool:
 
 
 func _on_landed_hit(_target: Hurtbox) -> void:
-	if aim != Aim.DOWN:
-		player.start_air_hang()
 	if aim == Aim.FORWARD and is_first_hit_of_swing():
 		var facing := -1.0 if player.sprite.flip_h else 1.0
 		player.velocity.x = -facing * hit_recoil

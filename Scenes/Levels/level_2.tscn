@@ -166,3 +166,12 @@ position = Vector2(85, -36)
 
 [node name="Demon" parent="." unique_id=538948194 instance=ExtResource("8_1jlnc")]
 position = Vector2(417, -101)
+
+[node name="CameraBounds" type="ReferenceRect" parent="."]
+offset_left = -272.0
+offset_top = -128.0
+offset_right = 464.0
+offset_bottom = 144.0
+mouse_filter = 2
+border_color = Color(1, 0.55, 0, 1)
+border_width = 2.0

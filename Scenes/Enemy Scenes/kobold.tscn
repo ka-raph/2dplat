@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/Simple/kobold_enemy.gd" id="1_dhex8"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Enemy Scenes/kobold_frames.tres" id="2_l27bb"]
+[ext_resource type="Script" path="res://Scripts/Components/health_component.gd" id="3_jbqwx"]
+[ext_resource type="Script" path="res://Scripts/Components/hurtbox.gd" id="4_y5f1w"]
+[ext_resource type="Script" path="res://Scripts/Components/hitbox.gd" id="5_73ey4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_aw2v7"]
+size = Vector2(14, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5t7qw"]
+size = Vector2(18, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8omwe"]
+size = Vector2(28, 18)
+
+[node name="Kobold" type="CharacterBody2D" unique_id=948861278 node_paths=PackedStringArray("sprite", "health", "attack_hitbox")]
+collision_layer = 4
+collision_mask = 5
+floor_snap_length = 4.0
+script = ExtResource("1_dhex8")
+sprite = NodePath("AnimatedSprite2D")
+health = NodePath("HealthComponent")
+attack_hitbox = NodePath("AttackHitbox")
+center_height = 15.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2013722984]
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("2_l27bb")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -45)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=982761382]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_aw2v7")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=1699163979]
+script = ExtResource("3_jbqwx")
+max_health = 220.0
+max_poise = 30.0
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=348666486 node_paths=PackedStringArray("health")]
+script = ExtResource("4_y5f1w")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1900287804]
+position = Vector2(0, -15)
+shape = SubResource("RectangleShape2D_5t7qw")
+
+[node name="AttackHitbox" type="Area2D" parent="." unique_id=1935089662]
+monitoring = false
+script = ExtResource("5_73ey4")
+knockback_force = 220.0
+knockback_lift = 100.0
+target_group = &"Player"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=458393849]
+position = Vector2(15, -12)
+shape = SubResource("RectangleShape2D_8omwe")

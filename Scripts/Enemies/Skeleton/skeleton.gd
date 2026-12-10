@@ -10,8 +10,15 @@ signal enemy_facing_direction_changed(is_enemy_facing_right: bool)
 @export var gravity: float = 1000.0
 @export var max_fall_speed: float = 500.0
 @export var turn_delay: float = 0.35
-@export var sight_range: float = 100.0
-@export var sight_range_behind: float = 35.0
+@export var sight_range: float = 140.0
+@export var sight_range_behind: float = 45.0
+@export_group("Enemy Sense")
+@export var feel_radius: float = 55.0
+@export var hearing_radius: float = 90.0
+@export var loud_hearing_radius: float = 160.0
+@export var memory_time: float = 3.0
+@export var share_radius: float = 100.0
+@export_group("")
 @export var feet_offset: float = 17.0
 @export var ledge_look_ahead: float = 10.0
 @export var ledge_drop_tolerance: float = 12.0
@@ -23,10 +30,17 @@ var is_facing_right: bool = true
 var _behind_time: float = 0.0
 var is_staggered: bool = false
 var ignore_player_time: float = 0.0
+var sense: EnemySense
 
 
 func _ready() -> void:
 	add_to_group("enemies")
+	sense = EnemySense.attach(self, {
+		"sight_range": sight_range, "sight_range_behind": sight_range_behind,
+		"feel_radius": feel_radius, "hearing_radius": hearing_radius,
+		"loud_hearing_radius": loud_hearing_radius, "memory_time": memory_time,
+		"share_radius": share_radius,
+	})
 	_store_shape_positions()
 	health.damaged.connect(_on_damaged)
 	health.died.connect(func(): state_machine.change_state("Death"))
@@ -42,6 +56,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_damaged(_amount: float, knockback: Vector2) -> void:
+	if sense:
+		sense.alert()
 	hurt_animation.play("hurt")
 	last_knockback = knockback
 	if health.is_dead():
@@ -98,10 +114,12 @@ func turn_towards(target_x: float, sprite: AnimatedSprite2D, delta: float) -> bo
 	return false
 
 
-func can_see(target: Node2D) -> bool:
-	var d := target.global_position - global_position
-	var in_front := (d.x > 0.0) == is_facing_right
-	return d.length() < (sight_range if in_front else sight_range_behind)
+func can_see(_target: Node2D) -> bool:
+	return sense != null and sense.is_aware()
+
+
+func is_in_front(point: Vector2) -> bool:
+	return (point.x - global_position.x > 0.0) == is_facing_right
 
 
 func is_path_blocked(dir: float) -> bool:

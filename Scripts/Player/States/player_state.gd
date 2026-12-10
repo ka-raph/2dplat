@@ -13,6 +13,8 @@ const DEATH = "Death"
 const DASH = "Dash"
 const STAGGER = "Stagger"
 const ATTACK_VERTICAL = "AttackVertical"
+const WALL_SLIDE = "WallSlide"
+const LEDGE_GRAB = "LedgeGrab"
 
 @export var player: Player
 
@@ -38,7 +40,7 @@ func try_action_transitions() -> bool:
 			Transition(self, ATTACK1)
 	elif input.consume(&"parry"):
 		Transition(self, PARRY)
-	elif player.dash_cooldown.is_stopped() and player.has_stamina() and input.consume(&"dash"):
+	elif player.can_dash() and input.consume(&"dash"):
 		Transition(self, DASH)
 	else:
 		return false
@@ -56,6 +58,18 @@ func try_movement_transitions() -> void:
 		next = RUNNING
 	if next != name:
 		Transition(self, next)
+
+
+func try_wall_transitions() -> bool:
+	if player.is_on_floor():
+		return false
+	if player.find_ledge():
+		Transition(self, LEDGE_GRAB)
+	elif player.can_wall_slide():
+		Transition(self, WALL_SLIDE)
+	else:
+		return false
+	return true
 
 
 func _is_pushing_into_wall() -> bool:
