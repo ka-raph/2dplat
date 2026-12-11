@@ -28,10 +28,10 @@ func Physics_Update(_delta: float):
 	if ghost.is_stunned():
 		return  # Let knockback play out
 	ghost.velocity = move_direction * move_speed
+	if absf(move_direction.x) > 0.2:
+		ghost.face_towards(ghost.global_position.x + move_direction.x)
 
 	if not is_instance_valid(player):
 		return
-	var direction = player.global_position - ghost.global_position
-
-	if direction.length() < 100:
+	if ghost.can_see(player):
 		Transition(self, "Follow")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=96 format=3 uid="uid://dl0af4fvrs7ms"]
+[gd_scene format=3 uid="uid://dl0af4fvrs7ms"]
 
 [ext_resource type="Script" uid="uid://blk02r5innn4l" path="res://Scripts/Enemies/Skeleton/skeleton.gd" id="1_q1wii"]
 [ext_resource type="Texture2D" uid="uid://pbr1t1iws4pk" path="res://Assets/Characters/Enemies and NPC/skeleton/sprites/idle/Skeleton Idle.png" id="1_sfdtf"]
@@ -16,8 +16,8 @@
 [ext_resource type="Script" uid="uid://cf4dftjaxxlja" path="res://Scripts/Enemies/Skeleton/States/hurt.gd" id="14_ahu3h"]
 [ext_resource type="Script" uid="uid://da86cy6nuctea" path="res://Scripts/Enemies/Skeleton/axe.gd" id="14_cxuko"]
 [ext_resource type="Script" uid="uid://cpt8qja5cv3l5" path="res://Scripts/facing_collision_shape.gd" id="14_r8cpf"]
-[ext_resource type="Script" uid="uid://bvfm6mhan3mxd" path="res://Scripts/Components/health_component.gd" id="hc_health"]
 [ext_resource type="Script" uid="uid://dne17wgfpnhb7" path="res://Scripts/Components/hurtbox.gd" id="hb_hurtbox"]
+[ext_resource type="Script" uid="uid://bvfm6mhan3mxd" path="res://Scripts/Components/health_component.gd" id="hc_health"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_clg8n"]
 shader = ExtResource("2_lw4xn")
@@ -357,7 +357,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_8ogdg")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attack",
 "speed": 8.0
 }, {
@@ -419,7 +419,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_0sfnd")
 }],
-"loop": true,
+"loop": 1,
 "name": &"death",
 "speed": 6.0
 }, {
@@ -448,7 +448,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_h8xff")
 }],
-"loop": true,
+"loop": 1,
 "name": &"hit",
 "speed": 5.0
 }, {
@@ -486,7 +486,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_clg8n")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 6.0
 }, {
@@ -503,7 +503,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_lnh7q")
 }],
-"loop": true,
+"loop": 1,
 "name": &"react",
 "speed": 5.0
 }, {
@@ -547,18 +547,18 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1bmnp")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk",
 "speed": 9.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_n7d0q"]
-radius = 6.0
+radius = 3.0
 height = 24.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_vmgqc"]
-radius = 6.0
-height = 26.0
+radius = 3.0
+height = 24.0
 
 [sub_resource type="Animation" id="Animation_k4moy"]
 length = 0.001
@@ -598,9 +598,9 @@ _data = {
 }
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ahu3h"]
-size = Vector2(52, 38)
+size = Vector2(25, 36)
 
-[node name="Skeleton" type="CharacterBody2D" node_paths=PackedStringArray("health", "state_machine", "axe")]
+[node name="Skeleton" type="CharacterBody2D" unique_id=599720488 node_paths=PackedStringArray("health", "state_machine", "axe")]
 collision_layer = 4
 collision_mask = 5
 script = ExtResource("1_q1wii")
@@ -608,85 +608,82 @@ health = NodePath("HealthComponent")
 state_machine = NodePath("State Machine")
 axe = NodePath("Axe")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1143170448]
 material = SubResource("ShaderMaterial_clg8n")
 sprite_frames = SubResource("SpriteFrames_q6mll")
 animation = &"attack"
 frame_progress = 0.529362
 speed_scale = 1.5
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(-3, 5)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1502164902]
+position = Vector2(-9, 7)
 shape = SubResource("CapsuleShape2D_n7d0q")
 
-[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1053649791 node_paths=PackedStringArray("health")]
 script = ExtResource("hb_hurtbox")
 health = NodePath("../HealthComponent")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(-3, 4)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=11761668]
+position = Vector2(-10, 7)
 shape = SubResource("CapsuleShape2D_vmgqc")
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="HealthComponent" type="Node" parent="." unique_id=596961132]
 script = ExtResource("hc_health")
 max_health = 260.0
 max_poise = 45.0
 
-[node name="State Machine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+[node name="State Machine" type="Node" parent="." unique_id=797745562 node_paths=PackedStringArray("initial_state")]
 script = ExtResource("7_k4moy")
 initial_state = NodePath("Idle")
 
-[node name="Follow" type="Node" parent="State Machine" node_paths=PackedStringArray("sprite", "skeleton")]
+[node name="Follow" type="Node" parent="State Machine" unique_id=1781503805 node_paths=PackedStringArray("sprite", "skeleton")]
 script = ExtResource("9_q1wii")
-move_speed = 45.0
 sprite = NodePath("../../AnimatedSprite2D")
 skeleton = NodePath("../..")
 metadata/_custom_type_script = "uid://260sqmng1uuu"
 
-[node name="Idle" type="Node" parent="State Machine" node_paths=PackedStringArray("sprite", "skeleton")]
+[node name="Idle" type="Node" parent="State Machine" unique_id=1465029789 node_paths=PackedStringArray("sprite", "skeleton")]
 script = ExtResource("10_lw4xn")
 sprite = NodePath("../../AnimatedSprite2D")
 skeleton = NodePath("../..")
 
-[node name="Attack" type="Node" parent="State Machine" node_paths=PackedStringArray("sprite", "skeleton")]
+[node name="Attack" type="Node" parent="State Machine" unique_id=1323883696 node_paths=PackedStringArray("sprite", "skeleton")]
 script = ExtResource("12_6ey86")
 sprite = NodePath("../../AnimatedSprite2D")
 skeleton = NodePath("../..")
 metadata/_custom_type_script = "uid://bi04jq8i2chlp"
 
-[node name="Death" type="Node" parent="State Machine" node_paths=PackedStringArray("sprite", "skeleton")]
+[node name="Death" type="Node" parent="State Machine" unique_id=1471610650 node_paths=PackedStringArray("sprite", "skeleton")]
 script = ExtResource("13_r8cpf")
 sprite = NodePath("../../AnimatedSprite2D")
 skeleton = NodePath("../..")
 metadata/_custom_type_script = "uid://bi04jq8i2chlp"
 
-[node name="Hurt" type="Node" parent="State Machine" node_paths=PackedStringArray("sprite", "skeleton")]
+[node name="Hurt" type="Node" parent="State Machine" unique_id=867457027 node_paths=PackedStringArray("sprite", "skeleton")]
 script = ExtResource("14_ahu3h")
 sprite = NodePath("../../AnimatedSprite2D")
 skeleton = NodePath("../..")
 
-[node name="HurtAnimation" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_xdwqs")
-}
+[node name="HurtAnimation" type="AnimationPlayer" parent="." unique_id=353576883]
+libraries/ = SubResource("AnimationLibrary_xdwqs")
 
-[node name="Axe" type="Area2D" parent="." node_paths=PackedStringArray("animatedSprite", "skeleton", "facing_shape") groups=["EnemyAttack"]]
-position = Vector2(10.75, 8)
+[node name="Axe" type="Area2D" parent="." unique_id=5179670 node_paths=PackedStringArray("animatedSprite", "skeleton", "facing_shape") groups=["EnemyAttack"]]
+position = Vector2(-3, 0)
 monitoring = false
 script = ExtResource("14_cxuko")
-knockback_force = 280.0
-knockback_lift = 140.0
-target_group = &"Player"
 animatedSprite = NodePath("../AnimatedSprite2D")
 skeleton = NodePath("..")
 facing_shape = NodePath("CollisionShape2D")
+knockback_force = 280.0
+knockback_lift = 140.0
+target_group = &"Player"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Axe" groups=["EnemyAttack"]]
-position = Vector2(-15.75, -8)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Axe" unique_id=530855829 groups=["EnemyAttack"]]
+position = Vector2(11.5, 4)
 shape = SubResource("RectangleShape2D_ahu3h")
 script = ExtResource("14_r8cpf")
-facing_left_postion = Vector2(-20, -1)
-facing_right_postion = Vector2(20, -1)
+facing_left_postion = Vector2(-16, 2)
+facing_right_postion = Vector2(16, 2)
 
 [connection signal="enemy_facing_direction_changed" from="." to="Axe" method="_on_enemy_facing_direction_changed"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="Axe" method="_on_animated_sprite_2d_animation_finished"]

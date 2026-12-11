@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3 uid="uid://bgx7ssspwa7fe"]
+[gd_scene format=3 uid="uid://bgx7ssspwa7fe"]
 
 [ext_resource type="Texture2D" uid="uid://c7fsnct135d3e" path="res://Assets/Characters/Enemies and NPC/enemy-ghost/Sprites/No-Particles/transparent-no-particles-export1.png" id="1_37jdp"]
 [ext_resource type="Script" uid="uid://df51dydrmix5d" path="res://Scripts/Enemies/Ghost/ghost.gd" id="1_yxsxn"]
@@ -17,10 +17,10 @@
 [ext_resource type="Texture2D" uid="uid://kasrruag28mv" path="res://Assets/Characters/Enemies and NPC/enemy-ghost/Sprites/Particles/transparent-particles-export6.png" id="8_vr3wr"]
 [ext_resource type="Script" uid="uid://bstjhnfyc8ab8" path="res://Scripts/Enemies/Ghost/States/idle.gd" id="9_7hbae"]
 [ext_resource type="Script" uid="uid://260sqmng1uuu" path="res://Scripts/Enemies/Ghost/States/follow.gd" id="10_xoekh"]
-[ext_resource type="Script" uid="uid://bvfm6mhan3mxd" path="res://Scripts/Components/health_component.gd" id="hc_health"]
+[ext_resource type="Script" uid="uid://bb3a2onbilppu" path="res://Scripts/Enemies/Ghost/States/charge.gd" id="charge_state"]
 [ext_resource type="Script" uid="uid://dne17wgfpnhb7" path="res://Scripts/Components/hurtbox.gd" id="hb_hurtbox"]
+[ext_resource type="Script" uid="uid://bvfm6mhan3mxd" path="res://Scripts/Components/health_component.gd" id="hc_health"]
 [ext_resource type="Script" uid="uid://dlp444nv0jv3f" path="res://Scripts/Components/hitbox.gd" id="ht_hitbox"]
-[ext_resource type="Script" path="res://Scripts/Enemies/Ghost/States/charge.gd" id="charge_state"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_prwv0"]
 shader = ExtResource("2_vdkt2")
@@ -48,7 +48,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("8_vr3wr")
 }],
-"loop": true,
+"loop": 1,
 "name": &"follow",
 "speed": 5.0
 }, {
@@ -71,16 +71,15 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("6_p2m0j")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_37jdp"]
-radius = 9.0
+height = 24.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_rs7o7"]
-radius = 19.105
 
 [sub_resource type="Animation" id="Animation_prwv0"]
 length = 0.001
@@ -119,7 +118,7 @@ _data = {
 &"hurt": SubResource("Animation_vdkt2")
 }
 
-[node name="Ghost" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health")]
+[node name="Ghost" type="CharacterBody2D" unique_id=1311144650 node_paths=PackedStringArray("sprite", "health")]
 collision_layer = 4
 collision_mask = 5
 motion_mode = 1
@@ -127,59 +126,56 @@ script = ExtResource("1_yxsxn")
 sprite = NodePath("AnimatedSprite2D")
 health = NodePath("HealthComponent")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=755151112]
 material = SubResource("ShaderMaterial_prwv0")
 position = Vector2(-1, -2)
 sprite_frames = SubResource("SpriteFrames_pvgmm")
 animation = &"follow"
 frame_progress = 0.690018
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1974464649]
 position = Vector2(-1, 1)
 shape = SubResource("CapsuleShape2D_37jdp")
 
-[node name="State Machine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+[node name="State Machine" type="Node" parent="." unique_id=793137272 node_paths=PackedStringArray("initial_state")]
 script = ExtResource("8_st3at")
 initial_state = NodePath("Follow")
 
-[node name="Idle" type="Node" parent="State Machine" node_paths=PackedStringArray("ghost")]
+[node name="Idle" type="Node" parent="State Machine" unique_id=772971240 node_paths=PackedStringArray("ghost")]
 script = ExtResource("9_7hbae")
 ghost = NodePath("../..")
 metadata/_custom_type_script = "uid://bstjhnfyc8ab8"
 
-[node name="Follow" type="Node" parent="State Machine" node_paths=PackedStringArray("ghost")]
+[node name="Follow" type="Node" parent="State Machine" unique_id=1577604890 node_paths=PackedStringArray("ghost")]
 script = ExtResource("10_xoekh")
 ghost = NodePath("../..")
 metadata/_custom_type_script = "uid://260sqmng1uuu"
 
-[node name="Charge" type="Node" parent="State Machine" node_paths=PackedStringArray("ghost", "hitbox")]
+[node name="Charge" type="Node" parent="State Machine" unique_id=761650181 node_paths=PackedStringArray("ghost", "hitbox")]
 script = ExtResource("charge_state")
 ghost = NodePath("../..")
 hitbox = NodePath("../../GhostHitbox")
 
-[node name="GhostHitbox" type="Area2D" parent="." groups=["Enemy"]]
+[node name="GhostHitbox" type="Area2D" parent="." unique_id=1378676831 groups=["Enemy"]]
 script = ExtResource("ht_hitbox")
 knockback_force = 150.0
 target_group = &"Player"
 once_per_swing = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="GhostHitbox"]
-position = Vector2(-2, 0)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GhostHitbox" unique_id=88981172]
+position = Vector2(-1, 0)
 shape = SubResource("CircleShape2D_rs7o7")
 
-[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1844716911 node_paths=PackedStringArray("health")]
 script = ExtResource("hb_hurtbox")
 health = NodePath("../HealthComponent")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(-2, 0)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=44137435]
+position = Vector2(-1, 0)
 shape = SubResource("CircleShape2D_rs7o7")
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="HealthComponent" type="Node" parent="." unique_id=841829809]
 script = ExtResource("hc_health")
 
-[node name="HurtAnimation" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_ax0xk")
-}
-
+[node name="HurtAnimation" type="AnimationPlayer" parent="." unique_id=1050288134]
+libraries/ = SubResource("AnimationLibrary_ax0xk")

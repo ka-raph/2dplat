@@ -8,6 +8,7 @@ var fade_tween: Tween
 
 func Enter():
 	sprite.play("death")
+	# Sfx.play("bones", skeleton.global_position)
 	skeleton.velocity = Vector2.ZERO
 	skeleton.set_deferred("collision_layer", 0)
 	skeleton.set_physics_process(false)

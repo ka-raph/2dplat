@@ -1,0 +1,27 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Characters/Enemies and NPC/Grotto-escape-2-snake/spritesheets/spit.png" id="1_16f80"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_505on"]
+atlas = ExtResource("1_16f80")
+region = Rect2(0, 0, 7, 5)
+margin = Rect2(0, 0, 1, 0)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pigfb"]
+atlas = ExtResource("1_16f80")
+region = Rect2(7, 0, 7, 5)
+margin = Rect2(0, 0, 1, 0)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_505on")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pigfb")
+}],
+"loop": 1,
+"name": &"fly",
+"speed": 10.0
+}]

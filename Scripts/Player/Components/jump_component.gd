@@ -22,6 +22,9 @@ func handle_jump() -> void:
 	
 	if is_allowed_to_jump():
 		jump()
+	elif want_to_jump and not player.is_on_floor() and player.air_jumps > 0:
+		player.air_jumps -= 1
+		jump()
 	handle_coyote_time()
 	handle_jump_buffer()
 	handle_variable_jump_height(input_component.get_jump_input_released())
@@ -29,13 +32,15 @@ func handle_jump() -> void:
 
 func jump() -> void:
 	player.velocity.y = -jump_impulse
+	player.squash(0.8, 1.22)
+	# Sfx.play("jump", player.global_position)
 	jump_buffer_timer.stop()
 	is_jumping = true
 	want_to_jump = false
 	coyote_timer.stop()
 
 func handle_variable_jump_height(is_jump_released: bool) -> void:
-	if is_jump_released and player.velocity.y < 0 and not player.is_on_floor():
+	if is_jump_released and player.velocity.y < 0 and not player.is_on_floor() and player.wall_jump_lock <= 0.0:
 		player.velocity.y = 0
 
 func handle_jump_buffer() -> void:

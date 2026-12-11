@@ -3,9 +3,11 @@ extends Area2D
 
 signal landed_hit(target: Hurtbox)
 
-@export var damage: float = 10.0
+@export var damage: float = 1.0
 @export var knockback_force: float = 250.0
 @export var knockback_lift: float = 80.0
+@export var poise_damage: float = 10.0
+@export var impact: float = 1.0
 # Only Hurtboxes whose owner is in this group get hit.
 @export var target_group: StringName = &"enemies"
 # True for swings: each target is hit at most once per swing (begin_swing call).
@@ -37,6 +39,22 @@ func apply_hit(hurtbox: Hurtbox) -> void:
 	if not can_hit(hurtbox):
 		return
 
+	if hurtbox.health.deflecting:
+		if once_per_swing:
+			_hit_this_swing.append(hurtbox)
+		hurtbox.health.deflected.emit(self)
+		CombatFeedback.deflect(self, hurtbox)
+		if owner and owner.has_method("on_parried"):
+			owner.on_parried(hurtbox.global_position)
+		return
+
+	if hurtbox.health.guarding and hurtbox.owner and hurtbox.owner.has_method("try_guard"):
+		if hurtbox.owner.try_guard(self):
+			if once_per_swing:
+				_hit_this_swing.append(hurtbox)
+			CombatFeedback.guard(self, hurtbox)
+			return
+
 	# Push away from whoever is attacking (not from the hitbox shape)
 	var origin: Vector2 = global_position
 	if owner is Node2D:
@@ -46,10 +64,11 @@ func apply_hit(hurtbox: Hurtbox) -> void:
 		dir_x = 1.0
 	var knockback := Vector2(dir_x * knockback_force, -knockback_lift)
 
-	if hurtbox.health.take_damage(damage, knockback):
+	if hurtbox.health.take_damage(damage, knockback, poise_damage):
 		if once_per_swing:
 			_hit_this_swing.append(hurtbox)
 		landed_hit.emit(hurtbox)
+		CombatFeedback.hit_landed(self, hurtbox, damage, knockback, hurtbox.health.is_dead())
 
 
 func _on_area_entered(area: Area2D) -> void:

@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/Simple/slime_enemy.gd" id="1_wc52x"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Enemy Scenes/slime_frames.tres" id="2_shqfr"]
+[ext_resource type="Script" path="res://Scripts/Components/health_component.gd" id="3_7owg0"]
+[ext_resource type="Script" path="res://Scripts/Components/hurtbox.gd" id="4_0ob5u"]
+[ext_resource type="Script" path="res://Scripts/Components/hitbox.gd" id="5_27kxw"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yru2b"]
+size = Vector2(18, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ma20k"]
+size = Vector2(22, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3lj8k"]
+size = Vector2(16, 12)
+
+[node name="Slime" type="CharacterBody2D" unique_id=744426229 node_paths=PackedStringArray("sprite", "health", "contact_hitbox")]
+collision_layer = 4
+collision_mask = 5
+floor_snap_length = 4.0
+script = ExtResource("1_wc52x")
+sprite = NodePath("AnimatedSprite2D")
+health = NodePath("HealthComponent")
+contact_hitbox = NodePath("ContactHitbox")
+center_height = 9.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1293701310]
+sprite_frames = ExtResource("2_shqfr")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -19)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2551206]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_yru2b")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=154842928]
+script = ExtResource("3_7owg0")
+max_health = 140.0
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1309125541 node_paths=PackedStringArray("health")]
+script = ExtResource("4_0ob5u")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=255396468]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_ma20k")
+
+[node name="ContactHitbox" type="Area2D" parent="." unique_id=6474595]
+script = ExtResource("5_27kxw")
+knockback_force = 150.0
+knockback_lift = 70.0
+target_group = &"Player"
+once_per_swing = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox" unique_id=433439210]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_3lj8k")

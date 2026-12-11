@@ -11,6 +11,10 @@ const HURT = "Hurt"
 const PARRY = "Parry"
 const DEATH = "Death"
 const DASH = "Dash"
+const STAGGER = "Stagger"
+const ATTACK_VERTICAL = "AttackVertical"
+const WALL_SLIDE = "WallSlide"
+const LEDGE_GRAB = "LedgeGrab"
 
 @export var player: Player
 
@@ -27,11 +31,16 @@ func try_action_transitions() -> bool:
 	var input := player.input_component
 	if player.is_hurt and not player.is_recovering:
 		Transition(self, HURT)
-	elif input.consume(&"attack1"):
-		Transition(self, ATTACK1)
+	elif player.has_stamina() and input.consume(&"attack1"):
+		var aim := input.get_aim()
+		if aim < 0 or (aim > 0 and not player.is_on_floor()):
+			player.attack_aim = aim
+			Transition(self, ATTACK_VERTICAL)
+		else:
+			Transition(self, ATTACK1)
 	elif input.consume(&"parry"):
 		Transition(self, PARRY)
-	elif player.dash_cooldown.is_stopped() and input.consume(&"dash"):
+	elif player.can_dash() and input.consume(&"dash"):
 		Transition(self, DASH)
 	else:
 		return false
@@ -49,6 +58,18 @@ func try_movement_transitions() -> void:
 		next = RUNNING
 	if next != name:
 		Transition(self, next)
+
+
+func try_wall_transitions() -> bool:
+	if player.is_on_floor():
+		return false
+	if player.find_ledge():
+		Transition(self, LEDGE_GRAB)
+	elif player.can_wall_slide():
+		Transition(self, WALL_SLIDE)
+	else:
+		return false
+	return true
 
 
 func _is_pushing_into_wall() -> bool:
